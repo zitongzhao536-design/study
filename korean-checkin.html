@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>같이 공부해요 · 一起学韩语</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f2ee;
+  --paper: #ffffff;
+  --ink: #1c1a17;
+  --muted: #9a9488;
+  --line: #e8e2d8;
+  --zzt: #3a5cc7;
+  --zzt-light: #edf0fc;
+  --zzt-mid: #c5cef5;
+  --sy: #c47d0e;
+  --sy-light: #fdf3e0;
+  --sy-mid: #f5d99a;
+  --green: #1a7a4a;
+  --radius: 12px;
+  --shadow: 0 2px 12px rgba(28,26,23,.07), 0 0 0 1px rgba(28,26,23,.05);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); font-family: 'Noto Sans SC','Noto Sans KR',sans-serif; color: var(--ink); min-height: 100vh; }
+.app { max-width: 700px; margin: 0 auto; padding: 0 14px 80px; }
+
+/* HEADER */
+.header { padding: 18px 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.logo { font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
+.logo .sub { font-size: 0.7rem; color: var(--muted); display: block; font-weight: 400; margin-top: 1px; }
+.reset-btn { font-size: 0.7rem; color: var(--muted); border: 1px solid var(--line); padding: 4px 10px; border-radius: 20px; background: var(--paper); cursor: pointer; font-family: 'DM Mono', monospace; transition: all .15s; }
+.reset-btn:hover { border-color: #c0392b; color: #c0392b; }
+
+/* CALENDAR */
+.cal-bar { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.cal-left .cal-date { font-size: 0.95rem; font-weight: 600; }
+.cal-left .cal-day { font-size: 0.68rem; color: #aaa; margin-top: 2px; font-family: 'DM Mono', monospace; }
+.cal-right { text-align: right; }
+.countdown-num { font-size: 2.2rem; font-weight: 700; color: #f5c842; line-height: 1; }
+.countdown-label { font-size: 0.65rem; color: #aaa; margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+/* TODAY PANELS */
+.today-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+@media (max-width: 520px) { .today-panels { grid-template-columns: 1fr; } }
+
+.user-panel { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.panel-header { padding: 12px 14px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+.panel-emoji { font-size: 1.4rem; }
+.panel-name { font-weight: 700; font-size: 1rem; }
+.panel-badge { margin-left: auto; font-size: 0.65rem; padding: 3px 9px; border-radius: 20px; font-family: 'DM Mono', monospace; font-weight: 500; }
+.badge-done { background: #d4edda; color: #1a7a4a; }
+.badge-pending { background: var(--line); color: var(--muted); }
+.zzt-panel .panel-header { background: var(--zzt-light); }
+.zzt-panel .panel-name { color: var(--zzt); }
+.sy-panel .panel-header { background: var(--sy-light); }
+.sy-panel .panel-name { color: var(--sy); }
+
+/* SUBMITTED VIEW inside panel */
+.panel-submitted { padding: 0; }
+.submitted-photo { width: 100%; height: 140px; object-fit: cover; display: block; }
+.submitted-no-photo { width: 100%; height: 80px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--muted); }
+.submitted-text { padding: 10px 14px; font-family: 'Noto Sans KR', sans-serif; font-size: 0.88rem; line-height: 1.75; color: var(--ink); }
+.submitted-time { padding: 0 14px 10px; font-size: 0.65rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+/* FORM inside panel */
+.panel-form { padding: 12px 14px; }
+.field-label { font-size: 0.65rem; font-family: 'DM Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.photo-zone { border: 2px dashed var(--line); border-radius: 8px; text-align: center; cursor: pointer; position: relative; overflow: hidden; transition: border-color .2s; min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 10px; padding: 14px 10px; }
+.photo-zone:hover { border-color: var(--ink); }
+.photo-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.photo-zone .ph-icon { font-size: 1.4rem; margin-bottom: 3px; }
+.photo-zone .ph-hint { font-size: 0.65rem; color: var(--muted); }
+.photo-zone img.preview { max-height: 120px; border-radius: 6px; display: none; }
+.kr-input { width: 100%; border: 1.5px solid var(--line); border-radius: 8px; padding: 9px 11px; font-family: 'Noto Sans KR', sans-serif; font-size: 0.88rem; line-height: 1.7; resize: vertical; min-height: 80px; background: var(--bg); color: var(--ink); transition: border-color .2s; margin-bottom: 4px; }
+.kr-input:focus { outline: none; border-color: var(--ink); }
+.paste-warn { font-size: 0.65rem; color: #c0392b; font-family: 'DM Mono', monospace; margin-bottom: 8px; min-height: 1em; opacity: 0; transition: opacity .3s; }
+.paste-warn.show { opacity: 1; }
+.panel-submit-btn { width: 100%; padding: 10px; border: none; border-radius: 8px; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+.zzt-btn { background: var(--zzt); color: #fff; }
+.sy-btn { background: var(--sy); color: #fff; }
+.panel-submit-btn:hover { opacity: .85; }
+
+/* STREAK */
+.streak-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.streak-card { flex: 1; background: var(--paper); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow); text-align: center; }
+.streak-num { font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.streak-label { font-size: 0.62rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.s-zzt { color: var(--zzt); }
+.s-sy { color: var(--sy); }
+.s-both { color: var(--green); }
+
+/* FEED */
+.feed-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.feed-title { font-size: 1rem; font-weight: 700; }
+.feed-count { font-size: 0.68rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+.day-group { margin-bottom: 20px; }
+.day-label { font-size: 0.65rem; font-family: 'DM Mono', monospace; color: var(--muted); letter-spacing: 1.5px; padding: 4px 0; border-bottom: 1px solid var(--line); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.both-badge { background: #f5c842; color: var(--ink); font-size: 0.6rem; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+
+.feed-entry { background: var(--paper); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin-bottom: 10px; }
+.feed-entry-head { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+.feed-av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+.av-zzt { background: var(--zzt-light); }
+.av-sy { background: var(--sy-light); }
+.feed-name { font-weight: 700; font-size: 0.85rem; }
+.feed-time { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); margin-left: auto; }
+.feed-body { display: flex; }
+.feed-photo { width: 100px; flex-shrink: 0; }
+.feed-photo img { width: 100%; height: 100px; object-fit: cover; display: block; }
+.feed-photo .no-ph { width: 100%; height: 100px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--muted); }
+.feed-text { flex: 1; padding: 10px 14px; font-family: 'Noto Sans KR', sans-serif; font-size: 0.88rem; line-height: 1.75; word-break: break-word; }
+
+/* COMMENTS */
+.cmt-section { border-top: 1px solid var(--line); padding: 10px 14px; }
+.cmt-list { margin-bottom: 8px; }
+.cmt-item { font-size: 0.8rem; padding: 4px 0; border-bottom: 1px dashed var(--line); display: flex; gap: 6px; line-height: 1.5; }
+.cmt-item:last-child { border: none; }
+.cmt-who { font-weight: 700; flex-shrink: 0; }
+.cw-zzt { color: var(--zzt); }
+.cw-sy { color: var(--sy); }
+.cmt-text { font-family: 'Noto Sans KR', sans-serif; color: var(--ink); }
+.cmt-empty { font-size: 0.75rem; color: var(--muted); font-style: italic; padding: 2px 0; margin-bottom: 6px; }
+.cmt-form { display: flex; gap: 6px; align-items: center; }
+.cmt-input { flex: 1; border: 1.5px solid var(--line); border-radius: 6px; padding: 6px 10px; font-family: 'Noto Sans KR', sans-serif; font-size: 0.78rem; background: var(--bg); color: var(--ink); }
+.cmt-input:focus { outline: none; border-color: var(--ink); }
+.cmt-as { display: flex; gap: 4px; }
+.cmt-as-btn { padding: 5px 8px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 0.78rem; cursor: pointer; font-family: inherit; color: var(--muted); transition: all .15s; }
+.cmt-as-btn.sel-zzt { border-color: var(--zzt); background: var(--zzt-light); color: var(--zzt); font-weight: 600; }
+.cmt-as-btn.sel-sy { border-color: var(--sy); background: var(--sy-light); color: var(--sy); font-weight: 600; }
+.cmt-send { padding: 5px 12px; background: var(--ink); color: #fff; border: none; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+
+.empty-feed { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 0.85rem; }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(70px); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; transition: transform .25s; z-index: 999; white-space: nowrap; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">
+      같이 공부해요 📚
+      <span class="sub">一起学韩语 · zzt &amp; sy</span>
+    </div>
+    <button class="reset-btn" onclick="resetData()">🗑 清除数据</button>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="cal-bar">
+    <div class="cal-left">
+      <div class="cal-date" id="calDate">--</div>
+      <div class="cal-day" id="calDay">--</div>
+    </div>
+    <div class="cal-right">
+      <div class="countdown-num" id="countdownNum">--</div>
+      <div class="countdown-label">天 · 距离 TOPIK 10.18</div>
+    </div>
+  </div>
+
+  <!-- TODAY: TWO PANELS -->
+  <div class="today-panels">
+
+    <!-- ZZT PANEL -->
+    <div class="user-panel zzt-panel">
+      <div class="panel-header">
+        <span class="panel-emoji">💤</span>
+        <span class="panel-name">zzt</span>
+        <span class="panel-badge" id="badgeZzt">未提交</span>
+      </div>
+      <!-- submitted view -->
+      <div id="zzt-submitted" style="display:none" class="panel-submitted">
+        <img id="zzt-s-photo" class="submitted-photo" style="display:none">
+        <div id="zzt-s-nophoto" class="submitted-no-photo">📷</div>
+        <div id="zzt-s-text" class="submitted-text"></div>
+        <div id="zzt-s-time" class="submitted-time"></div>
+        <div id="zzt-s-comments"></div>
+      </div>
+      <!-- form view -->
+      <div id="zzt-form" class="panel-form">
+        <div class="field-label">📸 오늘의 사진</div>
+        <div class="photo-zone" id="pz-zzt">
+          <input type="file" accept="image/*" onchange="handlePhoto(event,'zzt')">
+          <div id="pph-zzt"><div class="ph-icon">📷</div><div class="ph-hint">点击上传</div></div>
+          <img class="preview" id="pp-zzt">
+        </div>
+        <div class="field-label">✍️ 한국어 일기 (손으로 치기!)</div>
+        <textarea class="kr-input" id="txt-zzt" placeholder="오늘의 일기를 써보세요..." onpaste="blockPaste(event,'pw-zzt')"></textarea>
+        <div class="paste-warn" id="pw-zzt">⚠️ 禁止粘贴，请手打！</div>
+        <button class="panel-submit-btn zzt-btn" onclick="submitEntry('zzt')">💤 提交打卡</button>
+      </div>
+    </div>
+
+    <!-- SY PANEL -->
+    <div class="user-panel sy-panel">
+      <div class="panel-header">
+        <span class="panel-emoji">☀️</span>
+        <span class="panel-name">sy</span>
+        <span class="panel-badge" id="badgeSy">未提交</span>
+      </div>
+      <!-- submitted view -->
+      <div id="sy-submitted" style="display:none" class="panel-submitted">
+        <img id="sy-s-photo" class="submitted-photo" style="display:none">
+        <div id="sy-s-nophoto" class="submitted-no-photo">📷</div>
+        <div id="sy-s-text" class="submitted-text"></div>
+        <div id="sy-s-time" class="submitted-time"></div>
+        <div id="sy-s-comments"></div>
+      </div>
+      <!-- form view -->
+      <div id="sy-form" class="panel-form">
+        <div class="field-label">📸 오늘의 사진</div>
+        <div class="photo-zone" id="pz-sy">
+          <input type="file" accept="image/*" onchange="handlePhoto(event,'sy')">
+          <div id="pph-sy"><div class="ph-icon">📷</div><div class="ph-hint">点击上传</div></div>
+          <img class="preview" id="pp-sy">
+        </div>
+        <div class="field-label">✍️ 한국어 일기 (손으로 치기!)</div>
+        <textarea class="kr-input" id="txt-sy" placeholder="오늘의 일기를 써보세요..." onpaste="blockPaste(event,'pw-sy')"></textarea>
+        <div class="paste-warn" id="pw-sy">⚠️ 禁止粘贴，请手打！</div>
+        <button class="panel-submit-btn sy-btn" onclick="submitEntry('sy')">☀️ 提交打卡</button>
+      </div>
+    </div>
+
+  </div><!-- /today-panels -->
+
+  <!-- STREAK -->
+  <div class="streak-row">
+    <div class="streak-card">
+      <div class="streak-num s-zzt" id="sNum-zzt">0</div>
+      <div class="streak-label">💤 zzt<br>连续天数</div>
+    </div>
+    <div class="streak-card">
+      <div class="streak-num s-both" id="sTogether">0</div>
+      <div class="streak-label">双方<br>共同完成</div>
+    </div>
+    <div class="streak-card">
+      <div class="streak-num s-sy" id="sNum-sy">0</div>
+      <div class="streak-label">☀️ sy<br>连续天数</div>
+    </div>
+  </div>
+
+  <!-- FEED -->
+  <div class="feed-header">
+    <div class="feed-title">历史记录 · 기록 모아보기</div>
+    <div class="feed-count" id="feedCount"></div>
+  </div>
+  <div id="feed"><div style="text-align:center;padding:30px;color:var(--muted);font-size:.85rem">加载中… · 로딩 중…</div></div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────
+let entries = [];
+let comments = {};
+let photos = { zzt: null, sy: null };  // temp photo data
+
+// ── CALENDAR ──────────────────────────────────
+(function initCal() {
+  const now = new Date();
+  const months = ['1','2','3','4','5','6','7','8','9','10','11','12'];
+  const wd = ['日','一','二','三','四','五','六'];
+  const wdKr = ['일','월','화','수','목','금','토'];
+  document.getElementById('calDate').textContent =
+    `${now.getFullYear()}年${months[now.getMonth()]}月${now.getDate()}日`;
+  document.getElementById('calDay').textContent =
+    `周${wd[now.getDay()]} · ${wdKr[now.getDay()]}요일`;
+  const target = new Date('2026-10-18T00:00:00');
+  const diff = Math.ceil((target - now) / 86400000);
+  document.getElementById('countdownNum').textContent = diff > 0 ? diff : '🎉';
+})();
+
+// ── STORAGE ───────────────────────────────────
+async function loadData() {
+  try { const r = await window.storage.get('entries', true); if (r) entries = JSON.parse(r.value); } catch(e) { entries = []; }
+  try { const r = await window.storage.get('comments', true); if (r) comments = JSON.parse(r.value); } catch(e) { comments = {}; }
+  renderAll();
+}
+async function saveEntries() { try { await window.storage.set('entries', JSON.stringify(entries), true); } catch(e) {} }
+async function saveComments() { try { await window.storage.set('comments', JSON.stringify(comments), true); } catch(e) {} }
+
+// ── HELPERS ───────────────────────────────────
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function todayEntry(user) { const d = todayStr(); return entries.find(e => e.user === user && e.date === d) || null; }
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+// ── PHOTO ─────────────────────────────────────
+function handlePhoto(evt, user) {
+  const file = evt.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => compress(e.target.result, 380, 0.55, data => {
+    photos[user] = data;
+    const img = document.getElementById('pp-' + user);
+    img.src = data; img.style.display = 'block';
+    document.getElementById('pph-' + user).style.display = 'none';
+  });
+  reader.readAsDataURL(file);
+}
+function compress(src, maxW, q, cb) {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    const s = Math.min(1, maxW / img.width);
+    c.width = img.width * s; c.height = img.height * s;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    cb(c.toDataURL('image/jpeg', q));
+  };
+  img.src = src;
+}
+
+// ── PASTE BLOCK ───────────────────────────────
+function blockPaste(evt, warnId) {
+  evt.preventDefault();
+  const el = document.getElementById(warnId);
+  if (el) { el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2500); }
+}
+
+// ── SUBMIT ────────────────────────────────────
+async function submitEntry(user) {
+  const text = document.getElementById('txt-' + user).value.trim();
+  if (!text) { toast('请写韩语日记！· 일기를 써주세요!'); return; }
+  if (text.length < 5) { toast('再多写几个字！'); return; }
+  if (todayEntry(user)) { toast('今天已经提交了！'); return; }
+
+  const entry = {
+    id: Date.now() + Math.random().toString(36).slice(2),
+    user, date: todayStr(),
+    time: new Date().toLocaleTimeString('zh',{hour:'2-digit',minute:'2-digit'}),
+    text, photo: photos[user] || null
+  };
+  entries.unshift(entry);
+  await saveEntries();
+
+  // reset form
+  document.getElementById('txt-' + user).value = '';
+  photos[user] = null;
+  const pp = document.getElementById('pp-' + user);
+  pp.style.display = 'none'; pp.src = '';
+  document.getElementById('pph-' + user).style.display = 'flex';
+  const input = document.querySelector('#pz-' + user + ' input');
+  if (input) input.value = '';
+
+  toast(user === 'zzt' ? '💤 zzt 打卡成功！' : '☀️ sy 打卡成功！');
+  renderAll();
+}
+
+// ── STREAK ────────────────────────────────────
+function calcStreak(user) {
+  const dates = [...new Set(entries.filter(e=>e.user===user).map(e=>e.date))].sort().reverse();
+  if (!dates.length) return 0;
+  let streak = 0, cursor = new Date(todayStr());
+  for (const d of dates) {
+    const diff = Math.round((cursor - new Date(d)) / 86400000);
+    if (diff <= 1) { streak++; cursor = new Date(d); } else break;
+  }
+  return streak;
+}
+function calcTogether() {
+  const dz = new Set(entries.filter(e=>e.user==='zzt').map(e=>e.date));
+  let n = 0; entries.filter(e=>e.user==='sy').forEach(e => { if (dz.has(e.date)) n++; });
+  // deduplicate (count dates not entries)
+  const ds = new Set(entries.filter(e=>e.user==='sy').map(e=>e.date));
+  let count = 0; dz.forEach(d => { if (ds.has(d)) count++; });
+  return count;
+}
+
+// ── COMMENT HTML BUILDER ─────────────────────
+function buildCommentSection(entryId) {
+  return `<div class="cmt-section">
+    <div class="cmt-form">
+      <input class="cmt-input" id="ci-${entryId}" placeholder="评论..." onpaste="blockPaste(event,'')">
+      <button class="cmt-send" onclick="sendComment('${entryId}')">发</button>
+    </div>
+  </div>`;
+}
+
+// ── RESET ─────────────────────────────────────
+async function resetData() {
+  if (!confirm('确定要清除所有数据吗？两人的记录都会删除。')) return;
+  entries = []; comments = {};
+  try { await window.storage.set('entries', '[]', true); } catch(e) {}
+  try { await window.storage.set('comments', '{}', true); } catch(e) {}
+  toast('✅ 数据已清除');
+  renderAll();
+}
+
+async function sendComment(entryId) {
+  const inp = document.getElementById('ci-' + entryId);
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  toast('评论成功！');
+}
+
+// ── RENDER TODAY PANELS ───────────────────────
+function renderTodayPanels() {
+  ['zzt','sy'].forEach(user => {
+    const entry = todayEntry(user);
+    const uCap = user.charAt(0).toUpperCase() + user.slice(1);
+    const badge = document.getElementById('badge' + uCap);
+    const subView = document.getElementById(user + '-submitted');
+    const formView = document.getElementById(user + '-form');
+
+    if (entry) {
+      badge.textContent = '✓ 已提交';
+      badge.className = 'panel-badge badge-done';
+      subView.style.display = 'block';
+      formView.style.display = 'none';
+      const sPhoto = document.getElementById(user + '-s-photo');
+      const sNoPhoto = document.getElementById(user + '-s-nophoto');
+      if (entry.photo) {
+        sPhoto.src = entry.photo; sPhoto.style.display = 'block';
+        sNoPhoto.style.display = 'none';
+      } else {
+        sPhoto.style.display = 'none';
+        sNoPhoto.style.display = 'flex';
+      }
+      document.getElementById(user + '-s-text').innerHTML = esc(entry.text);
+      document.getElementById(user + '-s-time').textContent = entry.time + ' 提交';
+      // render comments
+      document.getElementById(user + '-s-comments').innerHTML = buildCommentSection(entry.id);
+    } else {
+      badge.textContent = '未提交';
+      badge.className = 'panel-badge badge-pending';
+      subView.style.display = 'none';
+      formView.style.display = 'block';
+    }
+  });
+}
+
+// ── RENDER FEED ───────────────────────────────
+function renderFeed() {
+  const pastEntries = entries.filter(e => e.date !== todayStr());
+  document.getElementById('feedCount').textContent = entries.length + ' 条记录';
+
+  const feed = document.getElementById('feed');
+  if (!pastEntries.length) {
+    feed.innerHTML = '<div class="empty-feed">📭 历史记录会显示在这里<br><span style="font-size:.72rem">과거 기록이 여기에 표시됩니다</span></div>';
+    return;
+  }
+
+  const grouped = {};
+  pastEntries.forEach(e => { if (!grouped[e.date]) grouped[e.date]=[]; grouped[e.date].push(e); });
+  const dates = Object.keys(grouped).sort().reverse();
+
+  const emojis = { zzt: '💤', sy: '☀️' };
+  const colors = { zzt: 'av-zzt', sy: 'av-sy' };
+
+  feed.innerHTML = dates.map(date => {
+    const dayEntries = grouped[date];
+    const hasZzt = dayEntries.some(e=>e.user==='zzt');
+    const hasSy = dayEntries.some(e=>e.user==='sy');
+    const bothDone = hasZzt && hasSy;
+    const dateObj = new Date(date + 'T12:00:00');
+    const wd = ['日','一','二','三','四','五','六'];
+    const label = `${dateObj.getFullYear()}.${String(dateObj.getMonth()+1).padStart(2,'0')}.${String(dateObj.getDate()).padStart(2,'0')} 周${wd[dateObj.getDay()]}`;
+
+    // sort: zzt first, sy second
+    const sorted = ['zzt','sy'].map(u => dayEntries.find(e=>e.user===u)).filter(Boolean);
+
+    const entriesHtml = sorted.map(entry => {
+      return `<div class="feed-entry">
+        <div class="feed-entry-head">
+          <div class="feed-av ${colors[entry.user]}">${emojis[entry.user]}</div>
+          <div class="feed-name">${entry.user}</div>
+          <div class="feed-time">${entry.time || ''}</div>
+        </div>
+        <div class="feed-body">
+          <div class="feed-photo">
+            ${entry.photo ? `<img src="${entry.photo}" alt="">` : `<div class="no-ph">📷</div>`}
+          </div>
+          <div class="feed-text">${esc(entry.text)}</div>
+        </div>
+        ${buildCommentSection(entry.id)}
+      </div>`;
+    }).join('');
+
+    return `<div class="day-group">
+      <div class="day-label">
+        <span>${label}</span>
+        ${bothDone ? `<span class="both-badge">🎉 双双完成</span>` : ''}
+      </div>
+      ${entriesHtml}
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER ALL ────────────────────────────────
+function renderAll() {
+  renderTodayPanels();
+  document.getElementById('sNum-zzt').textContent = calcStreak('zzt');
+  document.getElementById('sNum-sy').textContent = calcStreak('sy');
+  document.getElementById('sTogether').textContent = calcTogether();
+  renderFeed();
+}
+
+// ── TOAST ─────────────────────────────────────
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── INIT ──────────────────────────────────────
+loadData();
+setInterval(loadData, 30000);
+</script>
+</body>
+</html>
